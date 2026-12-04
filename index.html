@@ -282,6 +282,8 @@ a{color:inherit;text-decoration:none}
 .person figcaption{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .person b{font:600 17px/1.3 var(--font);letter-spacing:-.02em;color:var(--ink)}
 .person figcaption span{font:400 14px/1.3 var(--display);color:var(--g5)}
+.person .mail{margin-top:8px;font:400 13px/1.35 var(--display);color:var(--g6);text-decoration:none;overflow-wrap:anywhere;transition:color .2s}
+.person .mail:hover,.person .mail:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .credits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:clamp(64px,7vw,96px) 0 0;padding:44px 24px;border-radius:18px;background:var(--bg2)}
 .cr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
 .cr img{width:auto;height:36px;margin-bottom:14px}
@@ -769,8 +771,8 @@ html.resizing #book-wrap,html.resizing #book-wrap::before,html.resizing .edge,ht
   <div class="col">
     <h2 class="hl center rv" id="teamT">Team</h2>
     <div class="people">
-      <figure class="person rv" style="--d:1"><div class="pic"><img src="img/profile-hyeona.webp" alt="김현아 프로필 사진" width="900" height="1125" loading="lazy" decoding="async"></div><figcaption><b>김현아</b><span>Hyeona Kim</span></figcaption></figure>
-      <figure class="person rv" style="--d:2"><div class="pic"><img src="img/profile-jina.webp" alt="송지나 프로필 사진" width="900" height="1125" loading="lazy" decoding="async"></div><figcaption><b>송지나</b><span>Jina Song</span></figcaption></figure>
+      <figure class="person rv" style="--d:1"><div class="pic"><img src="img/profile-hyeona.webp" alt="김현아 프로필 사진" width="900" height="1125" loading="lazy" decoding="async"></div><figcaption><b>김현아</b><span>Hyeona Kim</span><a class="mail" href="mailto:brilliant.in.practice@gmail.com">brilliant.in.practice<wbr>@gmail.com</a></figcaption></figure>
+      <figure class="person rv" style="--d:2"><div class="pic"><img src="img/profile-jina.webp" alt="송지나 프로필 사진" width="900" height="1125" loading="lazy" decoding="async"></div><figcaption><b>송지나</b><span>Jina Song</span><a class="mail" href="mailto:jinasong2001@gmail.com">jinasong2001<wbr>@gmail.com</a></figcaption></figure>
     </div>
     <dl class="credits rv">
       <div class="cr"><img src="img/ku-logo.webp" alt="" width="44" height="59" loading="lazy"><dt>Korea University</dt><dd>Department of Industrial &amp; Information Design</dd></div>
@@ -1627,8 +1629,10 @@ html.resizing #book-wrap,html.resizing #book-wrap::before,html.resizing .edge,ht
     hiPP.setAttribute("aria-label", hiEnded ? "처음부터 다시 보기" : hiPlay ? "일시정지" : "재생");
   }
   function hiTo(i, smooth = true) {
+    const from = hiI;
     hiI = clamp(i, 0, NH - 1); hiP = 0;
-    hiProg = true; clearTimeout(hiProgT); hiProgT = setTimeout(() => { hiProg = false; }, 1000);
+    // a long rewind (last → first) scrolls further, so ignore scroll events a little longer
+    hiProg = true; clearTimeout(hiProgT); hiProgT = setTimeout(() => { hiProg = false; }, Math.abs(hiI - from) > 1 ? 1800 : 1000);
     hiList.scrollTo({ left: hiLeft(hiI), behavior: smooth && !reduce ? "smooth" : "auto" });
     hiDotsUI();
   }
@@ -1639,8 +1643,8 @@ html.resizing #book-wrap,html.resizing #book-wrap::before,html.resizing .edge,ht
     if (hiPlay && !hiEnded && !document.hidden) {
       hiP += dt / HI_MS;
       if (hiP >= 1) {
-        if (hiI >= NH - 1) { hiP = 1; hiEnded = true; hiPlay = false; hiBtn(); }
-        else hiTo(hiI + 1);
+        // loop: after the last slide, carry on from the first one
+        hiTo(hiI >= NH - 1 ? 0 : hiI + 1);
       }
       hiDotBtns[hiI].style.setProperty("--p", Math.min(1, hiP).toFixed(4));
     }
